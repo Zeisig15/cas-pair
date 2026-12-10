@@ -32,10 +32,8 @@ class RandomWalk(Node):
             'forward_speed', 'turn_speed', 'stop_distance', 'clear_distance',
             'half_angle_deg', 'scan_timeout', 'rate_hz')}
         self.p = p
-
-        # TODO 1: self.pub, a publisher of TwistStamped on the relative topic 'cmd_vel'
-
-        # TODO 2: self.sub, a subscription to LaserScan on 'scan' that calls self.on_scan.
+        self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
+        self.sub = self.create_subscription(LaserScan, 'scan', self.on_scan, qos_profile_sensor_data)
         # QoS: qos_profile_sensor_data - the real robot's lidar publishes best effort, and a
         # reliable subscription gets nothing from it
 
@@ -73,16 +71,17 @@ class RandomWalk(Node):
                 f'nearest ahead {nearest}: ' + ('drive' if turn == 0 else
                                                 'turn ' + ('left' if turn > 0 else 'right')))
         self.turn = turn
-        # TODO 3: turning: no forward speed, turn * turn_speed. Otherwise forward_speed, no turn.
-        # Use self.send(linear, angular).
+        linear = p['forward_speed'] if not self.turn else 0.0
+        angular = self.turn * p['turn_speed'] if self.turn else 0.0
+        self.send(linear, angular)
 
     def send(self, linear, angular):
         msg = TwistStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = 'base_link'
-        # TODO 4: the velocities go in msg.twist: linear.x in m/s, angular.z in rad/s.
-        # Then publish msg.
-
+        msg.twist.linear.x = linear
+        msg.twist.angular.z = angular
+        self.pub.publish(msg)
 
 def main(args=None):
     # No ROS signal handler: by default Ctrl+C shuts the context down before we get a
@@ -95,7 +94,7 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        # TODO 6: send the stop - zero forward, zero turn
+        node.send(0.0, 0.0)
         node.destroy_node()
         rclpy.try_shutdown()
 

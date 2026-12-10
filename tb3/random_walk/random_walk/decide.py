@@ -4,6 +4,7 @@ Kept apart from the node so it can be tested with plain pytest - no simulator, n
     python3 -m pytest test/      (in the package folder)
 """
 import math
+from tracemalloc import start
 
 
 def nearest_ahead(angle_min, angle_increment, ranges, range_min, range_max, half_angle):
@@ -32,7 +33,13 @@ def next_turn(turn, nearest, stop_distance, clear_distance, pick_direction):
     and keeps the direction it picked at the start. That is what stops the wriggle.
     None (nothing valid ahead, e.g. all rays beyond range_max) counts as clear.
     """
-    # TODO 5: already turning: keep turning in the same direction, until clear.
-    # Not turning: start a turn when something is closer than stop_distance, in the
+    if turn != 0:
+        # already turning: keep turning in the same direction, until clear.
+        if nearest is None or nearest > clear_distance:
+            return 0
+        return turn
+    # start a turn when something is closer than stop_distance, in the
     # direction pick_direction() returns. Otherwise drive on (0).
+    if nearest is not None and nearest < stop_distance:
+        return pick_direction()
     return 0
