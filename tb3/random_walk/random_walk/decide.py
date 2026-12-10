@@ -4,7 +4,6 @@ Kept apart from the node so it can be tested with plain pytest - no simulator, n
     python3 -m pytest test/      (in the package folder)
 """
 import math
-from tracemalloc import start
 
 
 def nearest_ahead(angle_min, angle_increment, ranges, range_min, range_max, half_angle):

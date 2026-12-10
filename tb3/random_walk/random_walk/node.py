@@ -33,7 +33,8 @@ class RandomWalk(Node):
             'half_angle_deg', 'scan_timeout', 'rate_hz')}
         self.p = p
         self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
-        self.sub = self.create_subscription(LaserScan, 'scan', self.on_scan, qos_profile_sensor_data)
+        self.sub = self.create_subscription(LaserScan, 'scan', 
+                                            self.on_scan, qos_profile_sensor_data)
         # QoS: qos_profile_sensor_data - the real robot's lidar publishes best effort, and a
         # reliable subscription gets nothing from it
 
@@ -82,6 +83,7 @@ class RandomWalk(Node):
         msg.twist.linear.x = linear
         msg.twist.angular.z = angular
         self.pub.publish(msg)
+
 
 def main(args=None):
     # No ROS signal handler: by default Ctrl+C shuts the context down before we get a
